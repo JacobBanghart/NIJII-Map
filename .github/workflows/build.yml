@@ -18,15 +18,40 @@ jobs:
 
     steps:
       - name: Clone Repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Set Node.js Version
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26
 
       - name: Install Dependencies
         run: npm ci
 
       - name: Build
         run: npm run build
+
+  # Dependabot minor/patch updates merge once the build above passes; majors
+  # stay open for a human. Merging to main redeploys Pages.
+  automerge:
+    name: Auto-merge Dependabot
+    needs: build
+    if: github.event_name == 'pull_request' && github.actor == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+      # A merge made with GITHUB_TOKEN does not fire push workflows, so the
+      # Pages deploy is started explicitly (workflow_dispatch is exempt).
+      - if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        run: |
+          gh pr merge --squash "$PR"
+          gh workflow run publish_static.yml --ref main -R "$REPO"
+        env:
+          PR: ${{ github.event.pull_request.html_url }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

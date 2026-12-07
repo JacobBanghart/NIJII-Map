@@ -1,6 +1,19 @@
 version: 2
 updates:
+  # One grouped PR a week for npm instead of one per package; minor and patch
+  # updates merge themselves once the build passes (see build.yml).
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "weekly"
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      actions:
+        patterns: ["*"]

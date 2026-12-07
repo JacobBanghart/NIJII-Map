@@ -8,9 +8,9 @@
     "serve": "vite preview"
   },
   "devDependencies": {
-    "vite": "^7.2.4"
+    "vite": "^8.4.1"
   },
   "dependencies": {
-    "ol": "latest"
+    "ol": "^10.11.0"
   }
 }
